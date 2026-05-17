@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="upload-container">
+    <h2>Dodaj zdjęcie</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/*" required>
+
+        <button type="submit">Prześlij</button>
+    </form>
+</div>
+{% endblock %}
