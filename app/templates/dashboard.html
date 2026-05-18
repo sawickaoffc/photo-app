@@ -1,10 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-</body>
-</html>
+{% block content %}
+
+<h1>Witaj {{ user.username }}</h1>
+
+<p>Rola: {{ user.role }}</p>
+
+{% if user.role == "admin" %}
+    <h2>Panel administratora</h2>
+{% endif %}
+
+{% if user.role == "premium" %}
+    <h2>Konto premium</h2>
+{% endif %}
+
+{% endblock %}

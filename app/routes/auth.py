@@ -1,72 +1,76 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_user, logout_user, login_required
 from app.models import db, User, UserRole
 from app.utils.security import hash_password, check_password
-from datetime import datetime, timedelta
 
 auth_bp = Blueprint("auth", __name__)
 
-MAX_FAILED_ATTEMPTS = 5
-LOCK_TIME = 5  # minuty
 
-
-@auth_bp.route("/register", methods=["POST"])
+@auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    data = request.get_json()
 
-    username = data.get("username")
-    email = data.get("email")
-    password = data.get("password")
+    if request.method == "POST":
 
-    if not username or not email or not password:
-        return jsonify({"error": "Missing data"}), 400
+        username = request.form.get("username")
+        email = request.form.get("email")
+        password = request.form.get("password")
 
-    # sprawdzenie czy user istnieje
-    if User.query.filter((User.username == username) | (User.email == email)).first():
-        return jsonify({"error": "User already exists"}), 400
+        existing_user = User.query.filter(
+            (User.username == username) |
+            (User.email == email)
+        ).first()
 
-    user = User(
-        username=username,
-        email=email,
-        password_hash=hash_password(password),
-        role=UserRole.USER
-    )
+        if existing_user:
+            flash("Użytkownik już istnieje")
+            return redirect(url_for("auth.register"))
 
-    db.session.add(user)
-    db.session.commit()
+        user = User(
+            username=username,
+            email=email,
+            password_hash=hash_password(password),
+            role=UserRole.USER
+        )
 
-    return jsonify({"message": "User created"}), 201
-
-
-@auth_bp.route("/login", methods=["POST"])
-def login():
-    data = request.get_json()
-
-    username = data.get("username")
-    password = data.get("password")
-
-    user = User.query.filter_by(username=username).first()
-
-    if not user:
-        return jsonify({"error": "Invalid credentials"}), 401
-
-    # 🔒 blokada brute force
-    if user.failed_logins >= MAX_FAILED_ATTEMPTS:
-        if user.last_failed_login and datetime.utcnow() - user.last_failed_login < timedelta(minutes=LOCK_TIME):
-            return jsonify({"error": "Account temporarily locked"}), 403
-        else:
-            user.failed_logins = 0
-
-    if not check_password(password, user.password_hash):
-        user.failed_logins += 1
-        user.last_failed_login = datetime.utcnow()
+        db.session.add(user)
         db.session.commit()
-        return jsonify({"error": "Invalid credentials"}), 401
 
-    # reset po poprawnym logowaniu
-    user.failed_logins = 0
-    db.session.commit()
+        flash("Konto utworzone")
+        return redirect(url_for("auth.login"))
 
-    return jsonify({
-        "message": "Logged in",
-        "role": user.role
-    })
+    return render_template("register.html")
+
+
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        user = User.query.filter_by(username=username).first()
+
+        if not user:
+            flash("Nieprawidłowe dane")
+            return redirect(url_for("auth.login"))
+
+        if not check_password(password, user.password_hash):
+            flash("Nieprawidłowe dane")
+            return redirect(url_for("auth.login"))
+
+        login_user(user)
+
+        flash("Zalogowano")
+        return redirect(url_for("dashboard"))
+
+    return render_template("login.html")
+
+
+@auth_bp.route("/logout")
+@login_required
+def logout():
+
+    logout_user()
+
+    flash("Wylogowano")
+    return redirect(url_for("home"))
