@@ -7,35 +7,45 @@
     <title>{% block title %}Photo App{% endblock %}</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <nav class="navbar">
-    <div class="logo">📸 PhotoApp</div>
 
-    <ul>
+    <a href="/" class="logo">
+        📸 PhotoApp
+    </a>
+
+    <ul class="nav-links">
+
         <li><a href="/">Home</a></li>
         <li><a href="/gallery">Galeria</a></li>
+        <li><a href="/upload">Upload</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
         <li><a href="/login">Logowanie</a></li>
         <li><a href="/register">Rejestracja</a></li>
-        <li><a href="/upload">Upload</a></li>
-        <li><a href="/gallery">Galeria</a></li>
-        <li><a href="/dashboard">Dashboard</a></li>
+
     </ul>
 
 </nav>
 
-<main>
-
-    {% with messages = get_flashed_messages() %}
+{% with messages = get_flashed_messages() %}
     {% if messages %}
-        <ul>
+        <div class="flash-container">
             {% for message in messages %}
-                <li>{{ message }}</li>
+                <div class="flash-message">
+                    {{ message }}
+                </div>
             {% endfor %}
-        </ul>
+        </div>
     {% endif %}
 {% endwith %}
+
+<main>
     {% block content %}{% endblock %}
 </main>
 

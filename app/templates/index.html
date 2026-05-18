@@ -3,13 +3,47 @@
 {% block title %}Strona główna{% endblock %}
 
 {% block content %}
+
 <section class="hero">
-    <h1>Bezpieczna aplikacja do udostępniania zdjęć</h1>
 
-    <p>
-        Dodawaj zdjęcia, zarządzaj galerią i korzystaj z systemu ról użytkowników.
-    </p>
+    <div class="hero-content">
 
-    <a href="/register" class="btn">Rozpocznij</a>
+        <h1>
+            Bezpieczna platforma
+            do udostępniania zdjęć
+        </h1>
+
+        <p>
+            Nowoczesna aplikacja oparta o Flask i PostgreSQL.
+            Zarządzaj zdjęciami, twórz galerie i korzystaj z bezpiecznego systemu użytkowników.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="/register" class="btn-primary">Rozpocznij</a>
+            <a href="/gallery" class="btn-secondary">Zobacz galerię</a>
+        </div>
+
+    </div>
+
 </section>
+
+<section class="features">
+
+    <div class="feature-card">
+        <h3>🔐 Bezpieczeństwo</h3>
+        <p>Ochrona przed SQL Injection, Brute Force i Path Traversal.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>📸 Galerie</h3>
+        <p>Dodawaj i zarządzaj zdjęciami w nowoczesnym interfejsie.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>👑 Role użytkowników</h3>
+        <p>System użytkowników, premium oraz administratorów.</p>
+    </div>
+
+</section>
+
 {% endblock %}

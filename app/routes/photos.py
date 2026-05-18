@@ -49,6 +49,10 @@ def upload():
             return redirect(url_for("photos.upload"))
 
         # UUID → ochrona przed Path Traversal
+        if "." not in file.filename:
+            flash("Nieprawidłowy plik")
+            return redirect(url_for("photos.upload"))
+
         extension = file.filename.rsplit(".", 1)[-1].lower()
 
         filename = f"{uuid.uuid4()}.{extension}"
@@ -59,6 +63,7 @@ def upload():
         )
 
         file.seek(0)
+
         file.save(path)
 
         photo = Photo(
